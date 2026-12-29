@@ -167,9 +167,11 @@
       var e = info(slot.ex), open = ui.open === slot.ex, s = suggestion(slot);
       var done = state.sets.filter(function (x) { return x.ex === slot.ex && x.date === today(); });
       var goal = s.goal;
-      html += '<section class="card"><button type="button" class="ex-head" data-act="open" data-ex="' + esc(slot.ex) + '" aria-expanded="' + open + '">' +
-        '<h2>' + (done.length >= slot.sets ? '✅ ' : '') + esc(e.name) + '</h2>' +
-        '<span class="muted">' + (slot.extra ? 'Extra' : slot.sets + ' × ' + slot.min + '-' + slot.max + (e.unit ? ' ' + e.unit : '')) + ' · hechas ' + done.length + '</span></button>';
+      // Miniatura solo con la tarjeta cerrada; al abrirla se ven las dos posiciones
+      var thumb = e.photo && !open ? '<img class="thumb" src="fotos/' + esc(slot.ex) + '-1.jpg" alt="" loading="lazy">' : '';
+      html += '<section class="card"><button type="button" class="ex-head lib-head" data-act="open" data-ex="' + esc(slot.ex) + '" aria-expanded="' + open + '">' +
+        thumb + '<span><h2>' + (done.length >= slot.sets ? '✅ ' : '') + esc(e.name) + '</h2>' +
+        '<span class="muted">' + (slot.extra ? 'Extra' : slot.sets + ' × ' + slot.min + '-' + slot.max + (e.unit ? ' ' + e.unit : '')) + ' · hechas ' + done.length + '</span></span></button>';
       if (open) {
         html += photos(slot.ex);
         var last = s.past[s.past.length - 1];
