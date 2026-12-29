@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Track</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Track">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view"></main>
+<div id="timer" hidden><span id="timer-text"></span><button type="button" data-act="timer-add">+30 s</button><button type="button" data-act="timer-stop">Saltar</button></div>
+<div id="toast" role="status" hidden></div>
+<nav id="tabs">
+  <button type="button" data-tab="today">Hoy</button>
+  <button type="button" data-tab="progress">Progreso</button>
+  <button type="button" data-tab="library">Ejercicios</button>
+  <button type="button" data-tab="plan">Plan</button>
+  <button type="button" data-tab="more">Consejos</button>
+</nav>
+<script src="data.js"></script>
+<script src="exercises.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

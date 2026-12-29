@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Pruebas</title></head>
+<body>
+<h1 id="summary">Ejecutando…</h1>
+<pre id="out"></pre>
+<script src="data.js"></script>
+<script src="exercises.js"></script>
+<script src="logic.js"></script>
+<script>
+(function () {
+  var L = GymLogic, E = GymData.EXERCISES, fails = [], total = 0;
+  function eq(name, got, want) {
+    total++;
+    if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(name + ': ' + JSON.stringify(got) + ' != ' + JSON.stringify(want));
+  }
+  function p(text) { var r = L.parseSet(text, E); return [r.ex, r.weight, r.reps, r.sets]; }
+
+  eq('curl', p('curl mancuerna 35, 5 repeticiones'), ['curl', 35, 5, 1]);
+  eq('frase original', p('hice 5 de mancuerna de 35'), [null, 35, 5, 1]);
+  eq('bíceps', p('Bíceps, hice 5 de 35'), ['curl', 35, 5, 1]);
+  eq('bench libras', p('bench press 135 libras 8 reps'), ['bench', 135, 8, 1]);
+  eq('laterales', p('laterales de mancuerna 15 libras 15 repeticiones'), ['lateral', 15, 15, 1]);
+  eq('35 libras 5 reps', p('35 libras 5 reps'), [null, 35, 5, 1]);
+  eq('series', p('sentadilla 3 series de 8 con 185'), ['squat', 185, 8, 3]);
+  eq('3x10', p('tríceps 3x10 con 40'), ['triext', 40, 10, 3]);
+  eq('palabras', p('press banca ciento treinta y cinco libras ocho repeticiones'), ['bench', 135, 8, 1]);
+  eq('alias largo', p('press banca con mancuernas 50 libras 10 reps'), ['dbbench', 50, 10, 1]);
+  eq('femoral no es bíceps', p('curl femoral 60 libras 12 reps')[0], 'legcurl');
+  eq('decimal con coma', p('curl 12,5 kilos 10 reps'), ['curl', 12.5, 10, 1]);
+  eq('unidad kg', L.parseSet('banca 60 kilos 8 reps', E).unit, 'kg');
+  eq('solo reps', p('plancha 45 segundos'), ['plank', null, 45, 1]);
+
+  var slot = { sets: 3, min: 8, max: 12 };
+  function hist() {
+    return [].slice.call(arguments).map(function (s, i) {
+      return { date: '2026-12-0' + (i + 1), top: s[0], sets: s[1].map(function (r) { return { w: s[0], r: r }; }) };
+    });
+  }
+  function s(h) { var r = L.suggest(h, slot, E.curl, 'lb'); return [r.kind, r.weight, r.reps]; }
+  eq('primera vez', s([]), ['start', null, 8]);
+  eq('subir', s(hist([35, [12, 12, 12]])), ['up', 40, 8]);
+  eq('mantener', s(hist([35, [10, 9, 8]])), ['keep', 35, 9]);
+  eq('faltan series', s(hist([35, [12]])), ['keep', 35, 12]);
+  eq('una mala no baja', s(hist([35, [6, 5, 5]])), ['keep', 35, 8]);
+  eq('dos malas bajan', s(hist([50, [6, 6, 5]], [50, [7, 6, 5]])), ['down', 45, 8]);
+  eq('incremento kg', L.increment(E.squat, 'kg'), 5);
+  eq('1RM', L.e1rm(100, 6), 120);
+  eq('conversión', L.convert(100, 'kg', 'lb'), 220.5);
+  eq('primer día', L.nextDay([], GymData.PLAN, '2026-12-28'), 'ta');
+  eq('día siguiente', L.nextDay([{ date: '2026-12-27', day: 'pb' }], GymData.PLAN, '2026-12-28'), 'ta');
+  eq('mismo día', L.nextDay([{ date: '2026-12-28', day: 'tb' }], GymData.PLAN, '2026-12-28'), 'tb');
+
+  // Catálogo
+  var seen = {}, bad = [];
+  Object.keys(E).forEach(function (id) {
+    var e = E[id];
+    if (!e.name || !e.equip || !e.tip || GymData.GROUPS.indexOf(e.group) === -1) bad.push('incompleto ' + id);
+    [e.name].concat(e.aliases).map(L.normalize).filter(function (a, i, all) { return all.indexOf(a) === i; }).forEach(function (a) {
+      if (!a || seen[a]) bad.push('nombre repetido "' + a + '": ' + seen[a] + ' y ' + id);
+      seen[a] = id;
+    });
+    if (L.parseSet(e.name + ' 10 reps', E).ex !== id) bad.push('no se reconoce al dictar: ' + e.name);
+    if (!['gym', 'home'].some(function (p) { return GymData.inPlace(e, p); })) bad.push('sin lugar ' + id);
+  });
+  eq('catálogo sano', bad, []);
+  eq('ejercicios con foto', Object.keys(E).filter(function (id) { return E[id].photo; }).length, 134);
+  eq('minutos', p('caminadora 20 minutos'), ['treadmill', null, 20, 1]);
+  eq('casa sin equipo', [GymData.inPlace(E.pushup, 'free'), GymData.inPlace(E.bench, 'home'), GymData.inPlace(E.lateral, 'free')], [true, false, false]);
+  function sb(h) { var r = L.suggest(h, slot, E.pushup, 'lb'); return [r.kind, r.weight, r.reps]; }
+  eq('sin peso no pide libras', sb(hist([0, [12, 12, 12]])), ['up', 0, 12]);
+  eq('sin peso con lastre sí sube', sb(hist([10, [12, 12, 12]])), ['up', 15, 8]);
+
+  document.getElementById('summary').textContent = (total - fails.length) + '/' + total + ' pruebas correctas';
+  document.getElementById('out').textContent = fails.join('\n');
+})();
+</script>
+</body>
+</html>
